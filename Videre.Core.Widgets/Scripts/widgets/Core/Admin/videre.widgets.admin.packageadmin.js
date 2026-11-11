@@ -25,6 +25,7 @@ videre.widgets.admin.packageadmin = videre.widgets.base.extend(
         var uploader = new qq.FileUploaderBasic({
             button: this.getControl('btnImport')[0],
             params: {},
+            customHeaders: this._uploadHeaders = {},   // anti-forgery token is added in _onFileSubmit
             action: videre.resolveUrl('~/core/package/importpackage'),
             onSubmit: videre.createDelegate(this, this._onFileSubmit),
             onComplete: videre.createDelegate(this, this._onFileUploadReturn),
@@ -182,6 +183,7 @@ videre.widgets.admin.packageadmin = videre.widgets.base.extend(
     _onFileSubmit: function(id, fileName)
     {
         this.lock();
+        this._uploadHeaders.RequestVerificationToken = videre._csrfToken;
     },
 
     _onFileUploadReturn: function(id, fileName, result)

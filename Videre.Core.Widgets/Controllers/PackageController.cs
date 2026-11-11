@@ -137,9 +137,12 @@ namespace Videre.Core.Widgets.Controllers
 
         //public FileContentResult ExportPackage(Models.Package manifest, Models.PortalExport export)
         [ValidateInput(false)]
-        public FileContentResult ExportPackage(string manifest, string exportPackage)
+        public ActionResult ExportPackage(string manifest, string exportPackage)
         {
-            var m = manifest.ToObject<Models.Package>();
+            if (!Security.IsActivityAuthorized("Portal", "Administration"))
+                return new HttpStatusCodeResult(403, "Access Denied.");
+
+            var m =manifest.ToObject<Models.Package>();
             m.PackagedDate = DateTime.Now;
 
             var content = exportPackage.ToObject<Models.PortalExport>();
@@ -159,6 +162,7 @@ namespace Videre.Core.Widgets.Controllers
         {
             return API.Execute<dynamic>(r =>
             {
+                Security.VerifyActivityAuthorized("Portal", "Administration");
                 r.ContentType = "text/html";
                 string fileName = null;
                 //var tempFileName = Portal.GetTempFile(CoreServices.Portal.CurrentPortalId);
@@ -181,7 +185,7 @@ namespace Videre.Core.Widgets.Controllers
                     manifest = manifest != null ? manifest.ToObject<Models.Package>() : null,
                     content = content != null ? content.ToObject<Models.PortalExport>() : null
                 };
-            }, false);
+            });
         }
 
         [AcceptVerbs(HttpVerbs.Post)]
@@ -189,6 +193,7 @@ namespace Videre.Core.Widgets.Controllers
         {
             return API.Execute<dynamic>(r =>
             {
+                Security.VerifyActivityAuthorized("Portal", "Administration");
                 r.ContentType = "text/html";
                 string fileName = null;
                 //var tempFileName = Portal.GetTempFile(CoreServices.Portal.CurrentPortalId);
@@ -203,7 +208,11 @@ namespace Videre.Core.Widgets.Controllers
                     fileName = qqfile;
                     stream = Request.InputStream;
                 }
-                
+
+                fileName = Path.GetFileName(fileName ?? "");
+                if (string.IsNullOrEmpty(fileName))
+                    throw new Exception(Localization.GetExceptionText("InvalidFileName.Error", "Invalid file name."));
+
                 var ext = fileName.Substring(fileName.LastIndexOf(".") + 1);
                 var saveFileName = Portal.TempDir + fileName;
                 if (Web.MimeTypes.ContainsKey(ext))
@@ -243,7 +252,7 @@ namespace Videre.Core.Widgets.Controllers
                 }
                 else
                     throw new Exception(Localization.GetExceptionText("InvalidMimeType.Error", "{0} is invalid.", ext));
-            }, false);
+            });
         }
 
 
@@ -275,8 +284,11 @@ namespace Videre.Core.Widgets.Controllers
         }
         
         [ValidateInput(false)]
-        public FileContentResult DownloadJobPackage(string jobData)
+        public ActionResult DownloadJobPackage(string jobData)
         {
+            if (!Security.IsActivityAuthorized("Portal", "Administration"))
+                return new HttpStatusCodeResult(403, "Access Denied.");
+
             var job = jobData.ToObject<Models.ImportExportContentJob>();
             return GetJobContent(job);
         }

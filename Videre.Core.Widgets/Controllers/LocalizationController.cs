@@ -85,6 +85,7 @@ namespace Videre.Core.Widgets.Controllers
         {
             return API.Execute<dynamic>(r =>
             {
+                CoreServices.Security.VerifyActivityAuthorized("Localization", "Administration");
                 r.ContentType = "text/html";
                 var data = new StreamReader(Request.InputStream).ReadToEnd();
                 var recordsProcessed = Services.Localization.ApplyLanguagePackFile(data);
@@ -93,7 +94,7 @@ namespace Videre.Core.Widgets.Controllers
                     r.AddMessage(string.Format(Services.Localization.GetPortalText("ApplyLanguagePack.Text", "Successfully applied {0} localizations"), recordsProcessed.Value));
                 else
                     r.AddMessage(Services.Localization.GetPortalText("ApplyLanguagePackFailed.Text", "Failed applying localizations"));
-            }, false);
+            });
         }
 
 
