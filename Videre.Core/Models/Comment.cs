@@ -16,7 +16,7 @@ namespace Videre.Core.Models
         {
             get
             {
-                return string.Format("http://www.gravatar.com/avatar/{0}?s=32", System.Web.Security.FormsAuthentication.HashPasswordForStoringInConfigFile(Email, "md5").ToLower());
+                return string.Format("http://www.gravatar.com/avatar/{0}?s=32", System.Web.Security.FormsAuthentication.HashPasswordForStoringInConfigFile(Email ?? "", "md5").ToLower());
             }
         }
         public DateTime? ApprovedDate { get; set; }

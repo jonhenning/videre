@@ -65,11 +65,8 @@ namespace Videre.Core.Services
         {
             portalId = string.IsNullOrEmpty(portalId) ? Portal.CurrentPortalId : portalId;
             var activity = GetSecureActivity(portalId, area, name);
-            if (activity != null)
-            {
-                if (!Authorization.IsAuthorized(Authentication.AuthenticatedUser, activity))
-                    throw new Exception(Localization.GetLocalization(LocalizationType.Exception, "AccessDenied.Error", "Access Denied.", "Core"));
-            }
+            if (activity == null || !Authorization.IsAuthorized(Authentication.AuthenticatedUser, activity))
+                throw new Exception(Localization.GetLocalization(LocalizationType.Exception, "AccessDenied.Error", "Access Denied.", "Core"));
         }
         public static bool IsActivityAuthorized(string area, string name, string portalId = null)
         {

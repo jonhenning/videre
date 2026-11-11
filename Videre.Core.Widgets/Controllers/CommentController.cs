@@ -32,7 +32,7 @@ namespace Videre.Core.Widgets.Controllers
         {
             return API.Execute<CoreModels.CommentContainer>(r =>
             {
-                CoreServices.Security.VerifyActivityAuthorized("Blog", "Administration");
+                VerifyCanModerate();
                 r.Data = CoreServices.Comment.ApproveComment(id, containerType, containerId);
             });
         }
@@ -41,9 +41,15 @@ namespace Videre.Core.Widgets.Controllers
         {
             return API.Execute<CoreModels.CommentContainer>(r =>
             {
-                CoreServices.Security.VerifyActivityAuthorized("Blog", "Administration");
+                VerifyCanModerate();
                 r.Data = CoreServices.Comment.RemoveComment(id, containerType, containerId);
             });
+        }
+
+        private static void VerifyCanModerate()
+        {
+            if (!CoreServices.Security.IsActivityAuthorized("Comment", "Administration") && !CoreServices.Security.IsActivityAuthorized("Blog", "Administration"))
+                throw new Exception(CoreServices.Localization.GetLocalization(CoreModels.LocalizationType.Exception, "AccessDenied.Error", "Access Denied.", "Core"));
         }
 
     }

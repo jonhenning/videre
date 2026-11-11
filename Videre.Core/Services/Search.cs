@@ -36,9 +36,19 @@ namespace Videre.Core.Services
             if (provider != null)
             {
                 if (!_searchServices.ContainsKey(name))
+                {
+                    VerifyProviderType(provider.ProviderType);
                     _searchServices[name] = provider.ProviderType.GetInstance<ISearchProvider>();
+                }
             }
             return _searchServices[name];
+        }
+
+        public static void VerifyProviderType(string providerType)
+        {
+            var type = string.IsNullOrEmpty(providerType) ? null : Type.GetType(providerType, false);
+            if (type == null || !type.IsClass || type.IsAbstract || !typeof(ISearchProvider).IsAssignableFrom(type))
+                throw new Exception(string.Format(Localization.GetLocalization(LocalizationType.Exception, "InvalidSearchProviderType.Error", "{0} is not a valid search provider type.", "Core"), providerType));
         }
 
         private static ISearchProvider GetDocumentProvider(string documentType)
@@ -172,6 +182,7 @@ namespace Videre.Core.Services
         public static string Save(Models.SearchProvider provider, string userId = null)
         {
             userId = string.IsNullOrEmpty(userId) ? Account.AuditId : userId;
+            VerifyProviderType(provider.ProviderType);
             if (!IsDuplicate(provider))
             {
                 var res = Repository.StoreResource("SearchProvider", null, provider, userId);
