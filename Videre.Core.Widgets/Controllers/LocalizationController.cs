@@ -71,8 +71,11 @@ namespace Videre.Core.Widgets.Controllers
             });
         }
 
-        public FileStreamResult GenerateLanguagePackFile(string type)  //LocalizationType type
+        public ActionResult GenerateLanguagePackFile(string type)  //LocalizationType type
         {
+            if (!CoreServices.Security.IsActivityAuthorized("Localization", "Administration"))
+                return new HttpStatusCodeResult(403, "Access Denied.");
+
             var localizationType = type.ToObject<LocalizationType>();
             var bytes = Services.Localization.GenerateLanguagePackFile(localizationType);
             var result = new FileStreamResult(new MemoryStream(bytes), "text/csv");

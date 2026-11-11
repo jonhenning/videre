@@ -76,6 +76,8 @@ namespace Videre.Core.Widgets.Controllers
         {
             return API.Execute<dynamic>(r =>
             {
+                if (!CoreServices.Authentication.IsAuthenticated)
+                    throw new Exception(Localization.GetLocalization(CoreModels.LocalizationType.Exception, "AccessDenied.Error", "Access Denied.", "Core"));
                 r.ContentType = "text/html";
                 var response = new List<object>();
 

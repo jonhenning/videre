@@ -64,6 +64,7 @@ namespace Videre.Core.Widgets.Controllers
         {
             return API.Execute<List<CoreModels.SecureActivity>>(r =>
             {
+                Security.VerifyActivityAuthorized("Portal", "Administration");
                 r.Data = CoreServices.Security.GetSecureActivities(portalId: Portal.CurrentPortalId);
             });
         }

@@ -106,6 +106,7 @@ namespace Videre.Core.Widgets.Controllers
         {
             return API.Execute<List<CoreModels.User>>(r =>
             {
+                CoreServices.Security.VerifyActivityAuthorized("Account", "Administration");
                 r.Data = CoreServices.Account.GetUsers();
             });
         }
@@ -147,7 +148,8 @@ namespace Videre.Core.Widgets.Controllers
         {
             return API.Execute<List<CoreModels.Role>>(r =>
             {
-                r.Data = CoreServices.Account.GetRoles(); 
+                CoreServices.Security.VerifyActivityAuthorized("Account", "Administration");
+                r.Data = CoreServices.Account.GetRoles();
             });
         }
 
